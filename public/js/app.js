@@ -21,6 +21,7 @@ import { checkPendingSignatures } from './sign.js';
 import { learnHubView, learnCatView, learnLessonView } from './learn/view.js';
 import { cookMenuView, cookPlayView, cookOrderView } from './learn/cook.js';
 import { clearProgress } from './learn/progress.js';
+import { startIdleLogout } from './idle.js';
 
 const root = document.getElementById('app');
 let user = null;
@@ -229,3 +230,6 @@ async function boot() {
 }
 
 boot();
+
+// Keluar otomatis bila lama tidak dipakai (30 menit).
+startIdleLogout({ isLoggedIn: () => !!user && !!api.getSession(), onIdle: (msg) => doLogout(msg) });

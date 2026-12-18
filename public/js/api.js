@@ -53,6 +53,7 @@ function emitLogout(reason) {
 }
 
 async function rawFetch(method, path, body, token) {
+  window.dispatchEvent(new Event('jcms:activity')); // dihitung sebagai aktivitas (lihat idle.js)
   let res;
   try {
     res = await fetch(API_BASE + path, {

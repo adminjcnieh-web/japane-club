@@ -252,6 +252,8 @@ node test/e2e/e2e.mjs                                    # skenario browser (but
 
 
 ## Notifikasi push di HP admin (dari APK, tanpa Telegram)
+
+> **Bila panel masih "Belum ada HP terdaftar":** buka APK sebagai admin → Pengaturan klub → tekan **Aktifkan di HP ini**. Daftar ✅/❌ akan menunjukkan langkah yang gagal; kirim tangkapan layarnya.
 Admin dapat notifikasi di HP tiap sore (17.00 WIB) bila ada anggota tidak hadir beruntun. Tidak perlu Telegram. Semua gratis.
 1. Buka console.firebase.google.com → proyek `web-jc-nekat` → ikon roda gigi → **Project settings** → tab **General** → **Add app** → ikon **Android**.
 2. **Android package name** isi persis: `id.japaneseclub.app` → Register app → **Download google-services.json**.

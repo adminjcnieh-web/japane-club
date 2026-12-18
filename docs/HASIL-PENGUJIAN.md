@@ -94,3 +94,15 @@ Tes API (2): urutan, batas, terlambat memutus, izin/sakit dihitung, pertemuan ar
 - Tes skrip (1): username dari nama depan (awalan Muhammad/M./Rd. dilewati), kembar diberi huruf berikutnya, nama+kelas ganda dibuang, password `default-xx1`, akun bisa login, jalan ulang melewati yang sudah ada. Total: 4 tes skrip.
 - Daftar asli (140 baris) dicek: 136 username unik setelah 4 data ganda dibuang.
 - **Belum teruji nyata:** menjalankan terhadap Firebase asli (sandbox tidak bisa menjangkaunya).
+
+## Perbaikan pendaftaran notifikasi HP (v2)
+- Masalah: panel "Notifikasi di HP" tetap "Belum ada HP terdaftar" walau build APK sudah benar (plugin, google-services.json, izin terpasang). Penyebab pasti belum diketahui; `push.js` diganti agar tiap langkah tercatat.
+- Baru: tombol **"Aktifkan di HP ini"** di Pengaturan klub menjalankan pendaftaran dan menampilkan daftar langkah ✅/❌ (aplikasi APK, jembatan, plugin, pendengar, izin, token dari Firebase, token terkirim ke server) beserta alasan bila gagal. Pendengar dicoba lewat `Capacitor.Plugins.PushNotifications` dulu, lalu `Capacitor.addListener`.
+- Tes: 62/62 tes API+skrip. e2e: 60/60 pada putaran kedua; putaran pertama 59/60 (satu tes scan ganda timeout 15 dtk, tidak terulang pada putaran kedua, kemungkinan kebetulan waktu, belum diselidiki lebih jauh).
+- **Belum teruji nyata:** seluruh alur di APK sungguhan (sandbox tidak punya Android). Tes e2e hanya memastikan halaman tidak rusak di browser biasa.
+
+## Pembaruan: keluar otomatis + header keamanan (Des 2026)
+- Baru: `public/js/idle.js`. Pengguna keluar otomatis setelah 30 menit tanpa sentuhan/ketikan/permintaan ke server (layar QR yang terus memeriksa daftar hadir tidak ikut keluar). Dicek juga saat layar HP dibuka kembali.
+- Baru di `public/_headers`: `Strict-Transport-Security`, `Cross-Origin-Opener-Policy`, `Cross-Origin-Resource-Policy`.
+- Tes: 66/66 tes API+skrip+idle (4 tes baru untuk logika keluar otomatis), e2e 60/60.
+- **Belum teruji nyata:** keluar otomatis di HP/APK sungguhan setelah 30 menit (di tes hanya logikanya dengan jam tiruan, dan halaman tidak rusak di browser). Header baru belum dicoba di Cloudflare asli.

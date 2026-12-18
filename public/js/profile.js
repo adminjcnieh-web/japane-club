@@ -4,6 +4,7 @@ import { icon } from './icons.js';
 import { esc, initials, fmtDate, fmtDateShort, STATUS_KEYS, STATUS_LABEL, ROLE_LABEL, pct } from './utils.js';
 import { pageHead, toast, emptyState, errorState, skeletonPage, statusBadge, roleBadge, formModal, loadingBlock } from './ui.js';
 import { openChangePassword } from './auth.js';
+import { initPush, getDiag, pushSupported } from './push.js';
 import { avatar } from './avatar.js';
 import { openPhotoEditor, removePhoto } from './photo.js';
 
@@ -76,7 +77,9 @@ export async function settingsView({ container, isStale }) {
       </form></div></div>
       <div class="panel" style="margin-top:18px"><div class="panel-head"><h2>Notifikasi di HP</h2></div><div class="panel-body" style="max-width:560px">
         <p>${al?.pushDevices ? `<strong>${al.pushDevices} HP sudah terdaftar.</strong> Setiap sore (17.00 WIB) notifikasi muncul di HP bila ada anggota yang tidak hadir beruntun.` : '<strong>Belum ada HP terdaftar.</strong> Buka aplikasi APK, masuk sebagai admin, lalu izinkan notifikasi.'}</p>
+        <div id="pn-diag" style="margin:10px 0"></div>
         <div id="pn-msg" style="margin-top:10px"></div>
+        <button class="btn" type="button" id="pn-on" style="margin-top:10px">Aktifkan di HP ini</button>
         <button class="btn" type="button" id="pn-test" style="margin-top:10px">Kirim notifikasi tes</button>
       </div></div>
       <div class="panel" style="margin-top:18px"><div class="panel-head"><h2>Notifikasi Telegram</h2></div><div class="panel-body" style="max-width:560px">
@@ -84,6 +87,18 @@ export async function settingsView({ container, isStale }) {
         <div id="tg-msg" style="margin-top:10px"></div>
         <button class="btn" type="button" id="tg-test" style="margin-top:10px">Kirim pesan tes</button>
       </div></div>`;
+    const drawDiag = (d) => {
+      const box = container.querySelector('#pn-diag');
+      if (!pushSupported()) { box.innerHTML = '<p class="hint">Bagian ini hanya bekerja di aplikasi APK. Buka aplikasi di HP admin lalu tekan "Aktifkan di HP ini".</p>'; return; }
+      box.innerHTML = d ? `<ul style="list-style:none;padding:0;margin:0;display:grid;gap:4px">${d.steps.map((x) => `<li>${x.ok ? '✅' : '❌'} ${esc(x.s)}${x.d ? `<div class="hint" style="margin-left:26px">${esc(x.d)}</div>` : ''}</li>`).join('')}</ul>` : '<p class="hint">Belum pernah dicoba di HP ini.</p>';
+    };
+    drawDiag(getDiag());
+    container.querySelector('#pn-on').addEventListener('click', async (e) => {
+      const b = e.currentTarget; b.disabled = true; b.textContent = 'Memeriksa...';
+      const d = await initPush(api.getSession()?.user);
+      drawDiag(d); b.disabled = false; b.textContent = 'Aktifkan di HP ini';
+      if (d.ok) toast('HP ini sudah terdaftar. Tekan "Kirim notifikasi tes", lalu tutup aplikasi.');
+    });
     container.querySelector('#pn-test').addEventListener('click', async (e) => {
       const b = e.currentTarget, box = container.querySelector('#pn-msg');
       b.disabled = true; box.innerHTML = '';
